@@ -360,6 +360,14 @@ const hoursLabel = (count: number, resolve: MessageResolver) =>
 const daysLabel = (count: number, resolve: MessageResolver) =>
   resolve(msg({ context: "days, abbreviated" })`${{ count }}d`);
 
+/** The largest whole unit of a span, such as "2h" or "3d", for countdowns with little room. */
+export function formatCompactDuration(ms: number, resolve: MessageResolver = m): string {
+  const minutes = Math.max(1, Math.floor(ms / 60_000));
+  if (minutes < 60) return minutesLabel(minutes, resolve);
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? hoursLabel(hours, resolve) : daysLabel(Math.floor(hours / 24), resolve);
+}
+
 function relativeElapsedLabel(elapsedMs: number, resolve: MessageResolver): string {
   const seconds = Math.floor(elapsedMs / 1000);
   if (seconds < 60) return resolve(msg("just now"));

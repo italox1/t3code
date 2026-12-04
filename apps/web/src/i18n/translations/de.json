@@ -22496,5 +22496,48 @@
         "other": [["count"], " weitere warten außerhalb dieses Filters."]
       }
     ]
+  ],
+  "da40b3b52a1803dc": [["percent"], " %"],
+  "d8c3217f5ea22772": [["percent"], " % · ", ["duration"]],
+  "751ee64e5a493f47": "Kein Kontingent mehr",
+  "96bd83f4e960e544": ["Kein Kontingent mehr · wieder verfügbar in ", ["duration"]],
+  "3f10f818f333542c": [["window"], " wird in ", ["duration"], " zurückgesetzt"],
+  "ae9884ff12037a7b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Reset-Guthaben läuft ab in ", ["duration"]],
+        "other": [["count"], " Reset-Guthaben, nächstes läuft ab in ", ["duration"]]
+      }
+    ]
+  ],
+  "4ce6030e7e45abbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " Reset-Guthaben läuft in ",
+          ["duration"],
+          " ab, vor dem wöchentlichen Reset"
+        ],
+        "other": [
+          ["count"],
+          " Reset-Guthaben, nächstes läuft in ",
+          ["duration"],
+          " ab, vor dem wöchentlichen Reset"
+        ]
+      }
+    ]
+  ],
+  "92e12e62b9a804bf": "Dieses zuerst verwenden",
+  "499624f9876bb153": [
+    "Zuerst ",
+    ["name"],
+    " verwenden: Das Kontingent wird in ",
+    ["duration"],
+    " zurückgesetzt"
   ]
 }

@@ -11,6 +11,7 @@ import { cn } from "~/lib/utils";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { PICKER_USAGE_TEXT_CLASS, type PickerUsageTone } from "./ModelPickerUsage";
 
 export const ModelListRow = memo(function ModelListRow(props: {
   index: number;
@@ -33,6 +34,12 @@ export const ModelListRow = memo(function ModelListRow(props: {
   unavailable?: boolean;
   jumpLabel?: string | null;
   disabledReason?: string | null;
+  /** This account's quota for the model, when rows from several accounts are listed together. */
+  usage?: {
+    readonly label: string;
+    readonly tone: PickerUsageTone;
+    readonly description: string;
+  } | null;
   onToggleFavorite: (instanceId: ProviderInstanceId, slug: string) => void;
 }) {
   const gt = useGT();
@@ -103,6 +110,25 @@ export const ModelListRow = memo(function ModelListRow(props: {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
+        {props.usage ? (
+          <SharedTooltipTrigger
+            render={
+              <span
+                data-model-picker-usage-chip={props.usage.tone}
+                className={cn(
+                  "text-3xs font-medium tabular-nums",
+                  PICKER_USAGE_TEXT_CLASS[props.usage.tone],
+                )}
+              />
+            }
+            label={props.usage.description}
+            side="left"
+            align="center"
+          >
+            {props.usage.label}
+            <span className="sr-only">, {props.usage.description}</span>
+          </SharedTooltipTrigger>
+        ) : null}
         <SharedTooltipTrigger
           render={
             <Button

@@ -22137,5 +22137,37 @@
         "other": [["count"], " more wait outside this filter."]
       }
     ]
-  ]
+  ],
+  "da40b3b52a1803dc": [["percent"], "%"],
+  "d8c3217f5ea22772": [["percent"], "% · ", ["duration"]],
+  "751ee64e5a493f47": "Out of usage",
+  "96bd83f4e960e544": ["Out of usage · back in ", ["duration"]],
+  "3f10f818f333542c": [["window"], " resets in ", ["duration"]],
+  "ae9884ff12037a7b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " reset credit expires in ", ["duration"]],
+        "other": [["count"], " reset credits, next expires in ", ["duration"]]
+      }
+    ]
+  ],
+  "4ce6030e7e45abbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " reset credit expires in ", ["duration"], ", before the weekly reset"],
+        "other": [
+          ["count"],
+          " reset credits, next expires in ",
+          ["duration"],
+          ", before the weekly reset"
+        ]
+      }
+    ]
+  ],
+  "92e12e62b9a804bf": "Use this one first",
+  "499624f9876bb153": ["Use ", ["name"], " first: its quota resets in ", ["duration"]]
 }

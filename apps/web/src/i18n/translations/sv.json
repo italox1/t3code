@@ -22268,5 +22268,42 @@
         "other": [["count"], " till väntar utanför det här filtret."]
       }
     ]
-  ]
+  ],
+  "da40b3b52a1803dc": [["percent"], " %"],
+  "d8c3217f5ea22772": [["percent"], " % · ", ["duration"]],
+  "751ee64e5a493f47": "Slut på användning",
+  "96bd83f4e960e544": ["Slut på användning · tillbaka om ", ["duration"]],
+  "3f10f818f333542c": [["window"], " återställs om ", ["duration"]],
+  "ae9884ff12037a7b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " återställningskredit går ut om ", ["duration"]],
+        "other": [["count"], " återställningskrediter, nästa går ut om ", ["duration"]]
+      }
+    ]
+  ],
+  "4ce6030e7e45abbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " återställningskredit går ut om ",
+          ["duration"],
+          ", före den veckovisa återställningen"
+        ],
+        "other": [
+          ["count"],
+          " återställningskrediter, nästa går ut om ",
+          ["duration"],
+          ", före den veckovisa återställningen"
+        ]
+      }
+    ]
+  ],
+  "92e12e62b9a804bf": "Använd den här först",
+  "499624f9876bb153": ["Använd ", ["name"], " först: kvoten återställs om ", ["duration"]]
 }

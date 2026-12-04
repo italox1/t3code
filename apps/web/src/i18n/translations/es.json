@@ -22429,5 +22429,42 @@
         "other": [["count"], " más esperan fuera de este filtro."]
       }
     ]
-  ]
+  ],
+  "da40b3b52a1803dc": [["percent"], "%"],
+  "d8c3217f5ea22772": [["percent"], "% · ", ["duration"]],
+  "751ee64e5a493f47": "Sin uso disponible",
+  "96bd83f4e960e544": ["Sin uso disponible · vuelve en ", ["duration"]],
+  "3f10f818f333542c": [["window"], " se restablece en ", ["duration"]],
+  "ae9884ff12037a7b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " crédito de restablecimiento caduca en ", ["duration"]],
+        "other": [["count"], " créditos de restablecimiento, el próximo caduca en ", ["duration"]]
+      }
+    ]
+  ],
+  "4ce6030e7e45abbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " crédito de restablecimiento caduca en ",
+          ["duration"],
+          ", antes del restablecimiento semanal"
+        ],
+        "other": [
+          ["count"],
+          " créditos de restablecimiento, el próximo caduca en ",
+          ["duration"],
+          ", antes del restablecimiento semanal"
+        ]
+      }
+    ]
+  ],
+  "92e12e62b9a804bf": "Usa esta primero",
+  "499624f9876bb153": ["Usa ", ["name"], " primero: su cuota se restablece en ", ["duration"]]
 }

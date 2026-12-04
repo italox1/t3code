@@ -24046,5 +24046,56 @@
         "other": [["count"], " kolejnych czeka poza tym filtrem."]
       }
     ]
-  ]
+  ],
+  "da40b3b52a1803dc": [["percent"], "%"],
+  "d8c3217f5ea22772": [["percent"], "% · ", ["duration"]],
+  "751ee64e5a493f47": "Wyczerpano limit",
+  "96bd83f4e960e544": ["Wyczerpano limit · wraca za ", ["duration"]],
+  "3f10f818f333542c": [["window"], ": reset za ", ["duration"]],
+  "ae9884ff12037a7b": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " kredyty resetu, najbliższy wygasa za ", ["duration"]],
+        "many": [["count"], " kredytów resetu, najbliższy wygasa za ", ["duration"]],
+        "one": [["count"], " kredyt resetu wygasa za ", ["duration"]],
+        "other": [["count"], " kredytów resetu, najbliższy wygasa za ", ["duration"]]
+      }
+    ]
+  ],
+  "4ce6030e7e45abbf": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [
+          ["count"],
+          " kredyty resetu, najbliższy wygasa za ",
+          ["duration"],
+          ", przed cotygodniowym resetem"
+        ],
+        "many": [
+          ["count"],
+          " kredytów resetu, najbliższy wygasa za ",
+          ["duration"],
+          ", przed cotygodniowym resetem"
+        ],
+        "one": [
+          ["count"],
+          " kredyt resetu wygasa za ",
+          ["duration"],
+          ", przed cotygodniowym resetem"
+        ],
+        "other": [
+          ["count"],
+          " kredytów resetu, najbliższy wygasa za ",
+          ["duration"],
+          ", przed cotygodniowym resetem"
+        ]
+      }
+    ]
+  ],
+  "92e12e62b9a804bf": "Użyj tego najpierw",
+  "499624f9876bb153": ["Najpierw użyj ", ["name"], ": limit resetuje się za ", ["duration"]]
 }

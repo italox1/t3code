@@ -30,6 +30,14 @@ import {
 import { ChevronRightIcon } from "lucide-react";
 import { ModelListRow } from "./ModelListRow";
 import { ModelPickerSidebar } from "./ModelPickerSidebar";
+import { type PickerInstanceUsage, pickerUsageByInstance } from "./ModelPickerUsage.logic";
+import {
+  ModelPickerUsageSummary,
+  pickerUsageChipLabel,
+  pickerUsageText,
+  pickerUsageTone,
+  usePickerNow,
+} from "./ModelPickerUsage";
 import { useProviderWorkspaceSnapshotRefresh } from "./useProviderWorkspaceSnapshotRefresh";
 import { getProviderStatusMessage, hasProviderSetup } from "./ProviderStatusBanner";
 import {
@@ -178,6 +186,8 @@ const MODEL_LIST_ESTIMATED_ITEM_SIZE = 32;
 const ROW_UNITS = 8;
 const ROW_SEPARATOR_UNITS = 0.5;
 const LIST_CHROME_UNITS = 15.5;
+// One line of the selected account's usage summary, with its padding.
+const USAGE_SUMMARY_UNITS = 7;
 
 function ModelListSeparator() {
   return <div className="h-0.5" />;
@@ -491,6 +501,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   const keybindings = providedKeybindings ?? serverKeybindings;
   const [searchHeight, setSearchHeight] = useState(0);
   const toggleFavorite = useToggleEnvironmentModelFavorite(props.environmentId);
+  const usageNow = usePickerNow();
 
   const focusSearchInput = () => {
     searchInputRef.current?.focus({ preventScroll: true });
@@ -809,6 +820,26 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
 
   const selectedEntry =
     selectedInstanceId === "favorites" ? undefined : entryByInstanceId.get(selectedInstanceId);
+  const instanceUsage = pickerUsageByInstance(sidebarInstanceEntries, usageNow);
+  const usageNameOf = (instanceId: ProviderInstanceId) =>
+    entryByInstanceId.get(instanceId)?.displayName ?? instanceId;
+  const selectedUsage =
+    selectedEntry && !isSearching ? instanceUsage.get(selectedEntry.instanceId) : undefined;
+  // Rows from several accounts sit side by side here, so each says which account to spend first.
+  const rowUsageByKey = new Map<string, PickerInstanceUsage>();
+  if (instanceUsage.size > 0 && (selectedInstanceId === "favorites" || isSearching)) {
+    const offeredKeys = new Set(
+      flatModels.map((model) => modelPickerModelKey(model.instanceId, model.slug)),
+    );
+    for (const slug of new Set(visibleModels.map((model) => model.slug))) {
+      const offering = instanceEntries.filter((entry) =>
+        offeredKeys.has(modelPickerModelKey(entry.instanceId, slug)),
+      );
+      for (const [instanceId, usage] of pickerUsageByInstance(offering, usageNow, slug)) {
+        rowUsageByKey.set(modelPickerModelKey(instanceId, slug), usage);
+      }
+    }
+  }
   const providerSetupEntries =
     !isSearching && canOpenProviderSetup
       ? instanceEntries.filter(
@@ -897,6 +928,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     modelJumpLabelByKey,
     activeModelKey,
     selectedModelKeySet,
+    rowUsageByKey,
   };
 
   const onWindowKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -972,7 +1004,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
             : isSearching
               ? { height: searchHeight }
               : {
-                  minHeight: `min(calc(var(--spacing) * ${tallestTabUnits + LIST_CHROME_UNITS} + 1px), calc(var(--spacing) * 86.5))`,
+                  minHeight: `min(calc(var(--spacing) * ${tallestTabUnits + LIST_CHROME_UNITS + (instanceUsage.size > 0 ? USAGE_SUMMARY_UNITS : 0)} + 1px), calc(var(--spacing) * 86.5))`,
                 }
         }
         data-model-picker-content="true"
@@ -983,6 +1015,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
             onSelectInstance={handleSelectInstance}
             onFocusSearch={focusSearchInput}
             instanceEntries={sidebarInstanceEntries}
+            usage={{ byInstance: instanceUsage, now: usageNow }}
             showFavorites
             {...(selectableUnavailableInstanceIds ? { selectableUnavailableInstanceIds } : {})}
             {...(lockedDisabledInstanceIds
@@ -1138,6 +1171,9 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               onMouseDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
             />
+            {selectedUsage ? (
+              <ModelPickerUsageSummary usage={selectedUsage} now={usageNow} nameOf={usageNameOf} />
+            ) : null}
 
             <ModelPickerList
               listRef={modelListRef}
@@ -1212,6 +1248,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                 }
                 const disabledReason =
                   getModelDisabledReason?.(model.instanceId, model.slug) ?? null;
+                const rowUsage = rowUsageByKey.get(modelKey);
                 return (
                   <ModelListRow
                     key={modelKey}
@@ -1236,6 +1273,15 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     showNewBadge={model.badge === "new"}
                     unavailable={model.isUnavailable === true}
                     jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
+                    usage={
+                      rowUsage
+                        ? {
+                            label: pickerUsageChipLabel(rowUsage, usageNow, messages),
+                            tone: pickerUsageTone(rowUsage),
+                            description: pickerUsageText(rowUsage, usageNow, usageNameOf, messages),
+                          }
+                        : null
+                    }
                     disabledReason={disabledReason}
                     onToggleFavorite={toggleFavorite}
                   />

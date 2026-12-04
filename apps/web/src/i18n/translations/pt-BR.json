@@ -22445,5 +22445,42 @@
         "other": [["count"], " outras aguardam fora deste filtro."]
       }
     ]
-  ]
+  ],
+  "da40b3b52a1803dc": [["percent"], "%"],
+  "d8c3217f5ea22772": [["percent"], "% · ", ["duration"]],
+  "751ee64e5a493f47": "Limite de uso atingido",
+  "96bd83f4e960e544": ["Limite de uso atingido · volta em ", ["duration"]],
+  "3f10f818f333542c": [["window"], " renova em ", ["duration"]],
+  "ae9884ff12037a7b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " crédito de redefinição expira em ", ["duration"]],
+        "other": [["count"], " créditos de redefinição, o próximo expira em ", ["duration"]]
+      }
+    ]
+  ],
+  "4ce6030e7e45abbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " crédito de redefinição expira em ",
+          ["duration"],
+          ", antes da renovação semanal"
+        ],
+        "other": [
+          ["count"],
+          " créditos de redefinição, o próximo expira em ",
+          ["duration"],
+          ", antes da renovação semanal"
+        ]
+      }
+    ]
+  ],
+  "92e12e62b9a804bf": "Use esta primeiro",
+  "499624f9876bb153": ["Use ", ["name"], " primeiro: a cota renova em ", ["duration"]]
 }

@@ -22540,5 +22540,47 @@
         "other": [["count"], " autres attendent hors de ce filtre."]
       }
     ]
+  ],
+  "da40b3b52a1803dc": [["percent"], " %"],
+  "d8c3217f5ea22772": [["percent"], " % · ", ["duration"]],
+  "751ee64e5a493f47": "Quota épuisé",
+  "96bd83f4e960e544": ["Quota épuisé · de retour dans ", ["duration"]],
+  "3f10f818f333542c": [["window"], " : réinitialisation dans ", ["duration"]],
+  "ae9884ff12037a7b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " crédit de réinitialisation expire dans ", ["duration"]],
+        "other": [["count"], " crédits de réinitialisation, le prochain expire dans ", ["duration"]]
+      }
+    ]
+  ],
+  "4ce6030e7e45abbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " crédit de réinitialisation expire dans ",
+          ["duration"],
+          ", avant la réinitialisation hebdomadaire"
+        ],
+        "other": [
+          ["count"],
+          " crédits de réinitialisation, le prochain expire dans ",
+          ["duration"],
+          ", avant la réinitialisation hebdomadaire"
+        ]
+      }
+    ]
+  ],
+  "92e12e62b9a804bf": "Utilisez celui-ci en premier",
+  "499624f9876bb153": [
+    "Utilisez ",
+    ["name"],
+    " en premier : son quota se réinitialise dans ",
+    ["duration"]
   ]
 }

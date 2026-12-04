@@ -4,6 +4,14 @@ import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useS
 import { msg, T, useMessages } from "gt-react";
 import { StarIcon } from "lucide-react";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
+import type { PickerInstanceUsage } from "./ModelPickerUsage.logic";
+import {
+  PICKER_USAGE_DOT_CLASS,
+  PICKER_USAGE_TEXT_CLASS,
+  pickerUsageCountdownLabel,
+  pickerUsageText,
+  pickerUsageTone,
+} from "./ModelPickerUsage";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
 import type { MessageResolver } from "../../i18n/messages";
@@ -55,6 +63,9 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
   disabledInstanceIds: ReadonlySet<ProviderInstanceId> | undefined;
   selectableUnavailableInstanceIds: ReadonlySet<ProviderInstanceId> | undefined;
   getDisabledInstanceTooltip: ((entry: ProviderInstanceEntry) => string) | undefined;
+  usage: PickerInstanceUsage | undefined;
+  usageText: string | null;
+  usageCountdown: string | null;
   messageResolver: MessageResolver;
   onSelectInstance: (instanceId: ProviderInstanceId | "favorites") => void;
   setHoveredInstanceId: Dispatch<SetStateAction<ProviderInstanceId | null>>;
@@ -70,11 +81,13 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
     : isContextDisabled
       ? (props.getDisabledInstanceTooltip?.(props.entry) ?? props.entry.displayName)
       : props.entry.displayName;
+  const usageTone = props.usage ? pickerUsageTone(props.usage) : null;
 
   const button = (
     <Toolbar.Button
       className={cn(
-        "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none",
+        "relative isolate flex w-full cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none",
+        props.usageCountdown ? "flex-col gap-0.5 py-1" : "aspect-square",
         isDisabled && "opacity-50 cursor-not-allowed hover:bg-transparent",
       )}
       data-provider-accent-color={props.entry.accentColor}
@@ -95,8 +108,23 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
       focusableWhenDisabled={!isDisabled}
       aria-pressed={props.selected}
       type="button"
-      aria-label={isUnavailable || isContextDisabled ? tooltip : props.entry.displayName}
+      aria-label={[
+        isUnavailable || isContextDisabled ? tooltip : props.entry.displayName,
+        props.usageText,
+      ]
+        .filter(Boolean)
+        .join(", ")}
     >
+      {usageTone === "priority" || usageTone === "exhausted" ? (
+        <span
+          aria-hidden
+          data-model-picker-usage-tone={usageTone}
+          className={cn(
+            "absolute top-1 right-1 z-40 size-1.5 rounded-full",
+            PICKER_USAGE_DOT_CLASS[usageTone],
+          )}
+        />
+      ) : null}
       <ProviderInstanceIcon
         driverKind={props.entry.driverKind}
         displayName={props.entry.displayName}
@@ -115,6 +143,14 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
         }
         {...(props.entry.accentColor ? { badgeClassName: "h-3 min-w-3 px-0.5 text-5xs" } : {})}
       />
+      {props.usageCountdown && usageTone ? (
+        <span
+          aria-hidden
+          className={cn("text-4xs font-medium tabular-nums", PICKER_USAGE_TEXT_CLASS[usageTone])}
+        >
+          {props.usageCountdown}
+        </span>
+      ) : null}
     </Toolbar.Button>
   );
 
@@ -130,6 +166,9 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
           align="center"
         >
           {tooltip}
+          {props.usageText ? (
+            <span className="block text-muted-foreground">{props.usageText}</span>
+          ) : null}
         </TooltipPopup>
       </Tooltip>
     </div>
@@ -145,8 +184,16 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
   disabledInstanceIds?: ReadonlySet<ProviderInstanceId>;
   selectableUnavailableInstanceIds?: ReadonlySet<ProviderInstanceId>;
   getDisabledInstanceTooltip?: (entry: ProviderInstanceEntry) => string;
+  /** Each account's quota, ranked against the others of its provider, as of `now`. */
+  usage?: {
+    readonly byInstance: ReadonlyMap<ProviderInstanceId, PickerInstanceUsage>;
+    readonly now: number;
+  };
 }) {
   const m = useMessages();
+  const nameOf = (instanceId: ProviderInstanceId) =>
+    props.instanceEntries.find((entry) => entry.instanceId === instanceId)?.displayName ??
+    instanceId;
   const showFavorites = props.showFavorites ?? true;
   const [hoveredInstanceId, setHoveredInstanceId] = useState<ProviderInstanceId | null>(null);
   const sidebarContentRef = useRef<HTMLDivElement>(null);
@@ -228,21 +275,28 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
             </>
           ) : null}
 
-          {props.instanceEntries.map((entry) => (
-            <ModelPickerSidebarItem
-              key={entry.instanceId}
-              entry={entry}
-              instanceEntries={props.instanceEntries}
-              selected={props.selectedInstanceId === entry.instanceId}
-              hovered={hoveredInstanceId === entry.instanceId}
-              disabledInstanceIds={props.disabledInstanceIds}
-              selectableUnavailableInstanceIds={props.selectableUnavailableInstanceIds}
-              getDisabledInstanceTooltip={props.getDisabledInstanceTooltip}
-              messageResolver={m}
-              onSelectInstance={props.onSelectInstance}
-              setHoveredInstanceId={setHoveredInstanceId}
-            />
-          ))}
+          {props.instanceEntries.map((entry) => {
+            const usage = props.usage?.byInstance.get(entry.instanceId);
+            const now = props.usage?.now ?? 0;
+            return (
+              <ModelPickerSidebarItem
+                key={entry.instanceId}
+                entry={entry}
+                instanceEntries={props.instanceEntries}
+                selected={props.selectedInstanceId === entry.instanceId}
+                hovered={hoveredInstanceId === entry.instanceId}
+                disabledInstanceIds={props.disabledInstanceIds}
+                selectableUnavailableInstanceIds={props.selectableUnavailableInstanceIds}
+                getDisabledInstanceTooltip={props.getDisabledInstanceTooltip}
+                usage={usage}
+                usageText={usage ? pickerUsageText(usage, now, nameOf, m) : null}
+                usageCountdown={usage ? pickerUsageCountdownLabel(usage, now, m) : null}
+                messageResolver={m}
+                onSelectInstance={props.onSelectInstance}
+                setHoveredInstanceId={setHoveredInstanceId}
+              />
+            );
+          })}
         </div>
       </div>
     </Toolbar.Root>
