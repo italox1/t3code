@@ -1647,6 +1647,21 @@ const AzureTrustedSigningOptionsConfig = Config.all({
   ),
 });
 
+const optionalTrimmedConfig = (name: string) =>
+  Config.String(name).pipe(
+    Config.option,
+    Config.map(Option.flatMap((value) => Option.liftPredicate(value.trim(), (v) => v !== ""))),
+  );
+
+// Lets a fork ship its own app beside the official one. Unset keeps the official identity.
+const DesktopIdentityConfig = Config.all({
+  appId: optionalTrimmedConfig("T3CODE_DESKTOP_APP_ID"),
+  productName: optionalTrimmedConfig("T3CODE_DESKTOP_PRODUCT_NAME"),
+  // A certificate outside Apple's chain (a fork's self-signed one). It gives every build the same
+  // designated requirement, which Squirrel.Mac needs to accept an update; ad hoc builds never match.
+  macSignIdentity: optionalTrimmedConfig("T3CODE_DESKTOP_MAC_SIGN_IDENTITY"),
+});
+
 const BuildEnvConfig = Config.all({
   platform: Config.schema(BuildPlatform, "T3CODE_DESKTOP_PLATFORM").pipe(Config.option),
   target: Config.String("T3CODE_DESKTOP_TARGET").pipe(Config.option),
@@ -2796,7 +2811,8 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
   return `${trimmed.slice(0, versionSeparator)}/${trimmed.slice(versionSeparator + 1)}`;
 }
 
-export function resolveDesktopProductName(version: string): string {
+export function resolveDesktopProductName(version: string, override?: string): string {
+  if (override !== undefined) return override;
   return resolveDesktopUpdateChannel(version) === "nightly"
     ? "T3 Code (Nightly)"
     : (desktopPackageJson.productName ?? "T3 Code");
@@ -2818,10 +2834,16 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   wslRuntimeBundled = false,
   arch?: typeof BuildArch.Type,
 ) {
+  const identity = yield* DesktopIdentityConfig;
+  const productName = resolveDesktopProductName(
+    version,
+    Option.getOrUndefined(identity.productName),
+  );
+  const macSelfSignIdentity = signed ? Option.none() : identity.macSignIdentity;
   const buildConfig: Record<string, unknown> = {
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
-    appId: DESKTOP_APP_ID,
-    productName: resolveDesktopProductName(version),
+    appId: Option.getOrElse(identity.appId, () => DESKTOP_APP_ID),
+    productName,
     artifactName: "T3-Code-${version}-${arch}.${ext}",
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
     // runAsNode stays on: the app starts its server, helpers and the `t3` shim by running this
@@ -2931,6 +2953,15 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         },
       ],
       ...(signed ? { sign: path.join(repoRoot, "scripts/sign-macos.ts") } : {}),
+      // electron-builder only picks Apple-issued identities, so it hands this build over as ad
+      // hoc ("-") and scripts/sign-macos.ts signs it with the configured identity instead.
+      ...(Option.isSome(macSelfSignIdentity)
+        ? {
+            identity: "-",
+            sign: path.join(repoRoot, "scripts/sign-macos.ts"),
+            hardenedRuntime: false,
+          }
+        : {}),
       ...(macPasskeySigning
         ? {
             entitlements: macPasskeySigning.entitlementsPath,
@@ -2943,7 +2974,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   if (platform === "mac" && target === "dmg") {
     buildConfig.dmg = {
       // Finder caches DMG backgrounds by volume name; give each installer its own.
-      title: `${resolveDesktopProductName(version)} ${version} Installer`,
+      title: `${productName} ${version} Installer`,
       background: `dmg/dmg-background-${updateChannel}.png`,
       window: {
         width: 640,
@@ -4162,7 +4193,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   if (options.platform === "win") {
     yield* validateWindowsPackagedPayload({
       stageDistDir,
-      appExecutableName: `${resolveDesktopProductName(appVersion)}.exe`,
+      appExecutableName: `${resolveDesktopProductName(
+        appVersion,
+        Option.getOrUndefined((yield* DesktopIdentityConfig).productName),
+      )}.exe`,
       targetArch: options.arch,
       appVersion,
       expectWslRuntime: bundlesWslRuntime({

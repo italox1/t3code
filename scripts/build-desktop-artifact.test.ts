@@ -557,6 +557,62 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     ),
   );
 
+  it.effect("lets a fork name its app and sign macOS builds with its own certificate", () =>
+    Effect.gen(function* () {
+      const nightly = "0.1.14-nightly.20261204.56900001";
+      const unsigned = yield* createBuildConfig(
+        "mac",
+        "dmg",
+        nightly,
+        false,
+        false,
+        undefined,
+        undefined,
+      );
+      const signed = yield* createBuildConfig(
+        "mac",
+        "dmg",
+        nightly,
+        true,
+        false,
+        undefined,
+        undefined,
+      );
+
+      assert.equal(unsigned.appId, "com.example.fork");
+      assert.equal(unsigned.productName, "Fork Code");
+      assert.nestedPropertyVal(unsigned, "dmg.title", `Fork Code ${nightly} Installer`);
+      assert.deepStrictEqual(unsigned.publish, [
+        {
+          provider: "github",
+          owner: "someone",
+          repo: "t3code",
+          releaseType: "prerelease",
+          channel: "nightly",
+        },
+      ]);
+      // electron-builder hands a non-Apple identity over as ad hoc; scripts/sign-macos.ts takes it.
+      assert.nestedPropertyVal(unsigned, "mac.identity", "-");
+      assert.nestedPropertyVal(unsigned, "mac.hardenedRuntime", false);
+      assert.match((unsigned.mac as { sign: string }).sign, /scripts\/sign-macos\.ts$/);
+      assert.notNestedProperty(signed, "mac.identity");
+    }).pipe(
+      Effect.provide(
+        ConfigProvider.layer(
+          ConfigProvider.fromEnv({
+            env: {
+              GITHUB_REPOSITORY: "pingdotgg/t3code",
+              T3CODE_DESKTOP_UPDATE_REPOSITORY: "someone/t3code",
+              T3CODE_DESKTOP_APP_ID: "com.example.fork",
+              T3CODE_DESKTOP_PRODUCT_NAME: " Fork Code ",
+              T3CODE_DESKTOP_MAC_SIGN_IDENTITY: "0A5D322298095F4FA3642443D8F8EE123825E539",
+            },
+          }),
+        ),
+      ),
+    ),
+  );
+
   it.effect("unpacks web fonts and device models for macOS differential updates", () =>
     Effect.gen(function* () {
       for (const [platform, target] of [
