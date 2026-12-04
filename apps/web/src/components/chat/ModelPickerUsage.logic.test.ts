@@ -10,6 +10,7 @@ import {
   type PickerUsageEntry,
   pickerUsageByInstance,
   pickerUsageCountdownAt,
+  pickerUsageForSelection,
 } from "./ModelPickerUsage.logic";
 
 const HOUR = 3_600_000;
@@ -118,6 +119,31 @@ describe("pickerUsageByInstance", () => {
     expect(usage(entries, "gpt-5.5-mini").get(ProviderInstanceId.make("a"))?.remainingPercent).toBe(
       70,
     );
+  });
+
+  it("ranks the selected account for the selected model", () => {
+    const a = ProviderInstanceId.make("a");
+    const entries = [
+      entry("a", [weekly(30, 1 * DAY), weekly(100, 2 * DAY, "seven_day_fable")]),
+      entry("b", [weekly(30, 3 * DAY)]),
+      entry("c", [weekly(0, 2 * HOUR)]),
+    ];
+    const fableOnly = [{ slug: "claude-fable-5" }];
+    const options = new Map([
+      [a, [...fableOnly, { slug: "claude-opus-5" }]],
+      [ProviderInstanceId.make("b"), fableOnly],
+      [ProviderInstanceId.make("c"), [{ slug: "claude-opus-5" }]],
+    ]);
+    expect(pickerUsageForSelection(entries, options, a, "claude-fable-5", NOW)).toMatchObject({
+      exhausted: { returnsAt: NOW + 2 * DAY },
+      priority: "later",
+      preferred: { instanceId: "b" },
+    });
+    // C does not offer Fable, so it only competes once a model it offers is selected.
+    expect(pickerUsageForSelection(entries, options, a, "claude-opus-5", NOW)).toMatchObject({
+      priority: "later",
+      preferred: { instanceId: "c" },
+    });
   });
 
   it("ignores limits it cannot trust", () => {

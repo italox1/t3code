@@ -257,6 +257,26 @@ export function pickerUsageByInstance(
   return result;
 }
 
+/**
+ * Usage of `instanceId` for its selected `model`: ranked against the instances that also offer
+ * that model, so windows that limit only that model (such as Claude's Fable-only weekly) count.
+ */
+export function pickerUsageForSelection(
+  entries: ReadonlyArray<PickerUsageEntry>,
+  modelOptionsByInstance: ReadonlyMap<ProviderInstanceId, ReadonlyArray<{ readonly slug: string }>>,
+  instanceId: ProviderInstanceId,
+  model: string,
+  now: number,
+): PickerInstanceUsage | undefined {
+  if (model === "") return pickerUsageByInstance(entries, now).get(instanceId);
+  const offering = entries.filter(
+    (entry) =>
+      entry.instanceId === instanceId ||
+      (modelOptionsByInstance.get(entry.instanceId) ?? []).some((option) => option.slug === model),
+  );
+  return pickerUsageByInstance(offering, now, model).get(instanceId);
+}
+
 /** When the countdown shown for an instance ends: its return when used up, else its key reset. */
 export function pickerUsageCountdownAt(usage: PickerInstanceUsage): number | null {
   return usage.exhausted ? usage.exhausted.returnsAt : (usage.keyReset?.resetsAt ?? null);

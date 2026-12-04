@@ -10,8 +10,8 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import {
   type PickerInstanceUsage,
   type PickerUsageEntry,
-  pickerUsageByInstance,
   pickerUsageCountdownAt,
+  pickerUsageForSelection,
 } from "./ModelPickerUsage.logic";
 
 export type PickerUsageTone = "priority" | "exhausted" | "warning" | "neutral";
@@ -199,11 +199,22 @@ export function ModelPickerUsageSummary(props: {
  */
 export function PickerUsageDot(props: {
   readonly instanceId: ProviderInstanceId;
+  readonly model: string;
   readonly entries: ReadonlyArray<PickerUsageEntry & { readonly displayName: string }>;
+  readonly modelOptionsByInstance: ReadonlyMap<
+    ProviderInstanceId,
+    ReadonlyArray<{ readonly slug: string }>
+  >;
 }) {
   const messages = useMessages();
   const now = usePickerNow();
-  const usage = pickerUsageByInstance(props.entries, now).get(props.instanceId);
+  const usage = pickerUsageForSelection(
+    props.entries,
+    props.modelOptionsByInstance,
+    props.instanceId,
+    props.model,
+    now,
+  );
   if (!usage || usage.priority === null) return null;
   const nameOf = (instanceId: ProviderInstanceId) =>
     props.entries.find((entry) => entry.instanceId === instanceId)?.displayName ?? instanceId;

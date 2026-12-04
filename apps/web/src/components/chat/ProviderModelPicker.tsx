@@ -441,7 +441,14 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                   size === "xs" && "shadow-none",
                 )}
               />
-              <PickerUsageDot instanceId={activeEntry.instanceId} entries={props.instanceEntries} />
+              {props.isComposerOwned ? (
+                <PickerUsageDot
+                  instanceId={activeEntry.instanceId}
+                  model={props.model}
+                  entries={props.instanceEntries}
+                  modelOptionsByInstance={props.modelOptionsByInstance}
+                />
+              ) : null}
             </span>
           ) : null}
           {props.isComposerOwned ? (
